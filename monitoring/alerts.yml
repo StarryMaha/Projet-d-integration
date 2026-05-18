@@ -1,0 +1,35 @@
+groups:
+  - name: iset_network
+    interval: 30s
+    rules:
+      - alert: SwitchDown
+        expr: iset_switch_status == 0
+        for: 10s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Switch {{ $labels.switch }} is DOWN"
+
+      - alert: HighBandwidthUsage
+        expr: iset_vlan_traffic > 8000000
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High bandwidth on VLAN {{ $labels.vlan }} ({{ $labels.subnet }})"
+
+      - alert: HighSwitchCPU
+        expr: iset_switch_cpu > 80
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU > 80% on {{ $labels.switch }}"
+
+      - alert: IDSAttackDetected
+        expr: iset_ids_alerts_total{severity="critical"} > 0
+        for: 10s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Critical IDS alert detected on the network"

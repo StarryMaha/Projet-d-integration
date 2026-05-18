@@ -1,0 +1,151 @@
+{
+  "dashboard": {
+    "title": "ISET Zaghouan - Securite & Intrusions",
+    "tags": ["iset", "security", "intrusion"],
+    "timezone": "browser",
+    "schemaVersion": 27,
+    "version": 1,
+    "refresh": "10s",
+    "time": {"from": "now-15m", "to": "now"},
+    "timepicker": {"refresh_intervals": ["5s","10s","15s","30s","1m","5m"]},
+    "panels": [
+      {
+        "id": 1,
+        "title": "Etat Pare-feu FW_ISET_ZG",
+        "type": "text",
+        "gridPos": {"h": 5, "w": 8, "x": 0, "y": 0},
+        "content": "<h3>Regles RBAC - FW_ISET_ZG</h3><pre style='font-size:13px'>Table FORWARD (par defaut: DROP)\n\nACCEPT  Admin/Biblio  (10.0.10.0/24) -> TOUS\nACCEPT  Etud/Lab12    (10.0.20.0/24) -> TOUS\nACCEPT  Ensg/Salles   (10.0.30.0/24) -> TOUS\nDROP    Guest/Lab14   (10.0.40.0/24) -> Serveurs (10.0.99.0/24)\nACCEPT  Guest/Lab14   (10.0.40.0/24) -> Internet (NAT)\nDROP    Serveurs      (10.0.99.0/24) -> Tout sauf reponses\n\nTable NAT POSTROUTING\nMASQUERADE 10.0.0.0/8 -> ISP (AC_ISET_ZG)</pre>",
+        "mode": "html"
+      },
+      {
+        "id": 2,
+        "title": "Architecture Securite",
+        "type": "text",
+        "gridPos": {"h": 5, "w": 8, "x": 8, "y": 0},
+        "content": "<h3>Architecture de Securite</h3><pre style='font-size:13px'>                    Internet\n                       |\n                    FW_ISET_ZG\n                  (iptables LB)\n                 /              \\\n          VLANs internes    Serveurs\n          (10.0.x.0/24)    (10.0.99.0/24)\n               |                 |\n          RBAC actif        Isolation\n          Guest bloque     Acces interne\n          vers serveurs    seulement\n\nDetection:\n- sFlow sur tous les commutateurs\n- Analyse trafic anormal\n- Alertes Prometheus\n- Supervision Grafana temps reel</pre>",
+        "mode": "html"
+      },
+      {
+        "id": 3,
+        "title": "Statut Pare-feu",
+        "type": "stat",
+        "gridPos": {"h": 5, "w": 4, "x": 16, "y": 0},
+        "targets": [{
+          "expr": "count(iset_switch_status == 1)",
+          "legendFormat": "Actif"
+        }],
+        "fieldConfig": {"defaults": {"color": {"mode": "fixed"}, "mappings": [{"type": 1, "options": {"1": {"text": "ACTIF", "color": "green"}, "0": {"text": "INACTIF", "color": "red"}}}]}}
+      },
+      {
+        "id": 4,
+        "title": "Topologie Securisee",
+        "type": "text",
+        "gridPos": {"h": 5, "w": 4, "x": 20, "y": 0},
+        "content": "<h3>VLANs & Isolation</h3><pre style='font-size:12px'>Admin:   Acces libre\nEtud:    Acces libre\nEnsg:    Acces libre\nGuest:   Restreint (!)\nSrv:     Isole\n\nLAG: 4 liens chiffres\nNAT: MASQUERADE actif</pre>",
+        "mode": "html"
+      },
+      {
+        "id": 5,
+        "title": "Trafic Guest (trafic suspect)",
+        "type": "timeseries",
+        "gridPos": {"h": 6, "w": 8, "x": 0, "y": 5},
+        "targets": [{
+          "expr": "iset_vlan_traffic{vlan=\"Guest\"}",
+          "legendFormat": "Guest Traffic"
+        }],
+        "fieldConfig": {"defaults": {"unit": "bps", "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "orange", "value": 100000}, {"color": "red", "value": 500000}]}}, "overrides": []}
+      },
+      {
+        "id": 6,
+        "title": "Alertes IDS en temps reel",
+        "type": "timeseries",
+        "gridPos": {"h": 6, "w": 8, "x": 8, "y": 5},
+        "targets": [{
+          "expr": "iset_ids_alerts_total{severity=\"critical\"}",
+          "legendFormat": "Critique"
+        }, {
+          "expr": "iset_ids_alerts_total{severity=\"warning\"}",
+          "legendFormat": "Avertissement"
+        }, {
+          "expr": "iset_ids_alerts_total{severity=\"info\"}",
+          "legendFormat": "Info"
+        }],
+        "fieldConfig": {"defaults": {"unit": "none"}, "overrides": [{"matcher": {"id": "byName", "options": "Critique"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}}]}, {"matcher": {"id": "byName", "options": "Avertissement"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "orange"}}]}]}
+      },
+      {
+        "id": 7,
+        "title": "Requetes Auth (24h)",
+        "type": "timeseries",
+        "gridPos": {"h": 6, "w": 8, "x": 16, "y": 5},
+        "targets": [{
+          "expr": "iset_auth_requests_total{status=\"success\"}",
+          "legendFormat": "Succes"
+        }, {
+          "expr": "iset_auth_requests_total{status=\"rejected\"}",
+          "legendFormat": "Rejete"
+        }],
+        "fieldConfig": {"defaults": {"unit": "none"}, "overrides": [{"matcher": {"id": "byName", "options": "Rejete"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}}]}]}
+      },
+      {
+        "id": 8,
+        "title": "Violations Detectees (24h)",
+        "type": "stat",
+        "gridPos": {"h": 3, "w": 4, "x": 0, "y": 11},
+        "targets": [{
+          "expr": "sum(iset_ids_alerts_total{severity=\"critical\"})",
+          "legendFormat": "Critiques"
+        }]
+      },
+      {
+        "id": 9,
+        "title": "Tentatives Echouees (24h)",
+        "type": "stat",
+        "gridPos": {"h": 3, "w": 4, "x": 4, "y": 11},
+        "targets": [{
+          "expr": "sum(iset_auth_requests_total{status=\"rejected\"})",
+          "legendFormat": "Rejetees"
+        }]
+      },
+      {
+        "id": 10,
+        "title": "Taux de Rejet Auth",
+        "type": "gauge",
+        "gridPos": {"h": 3, "w": 4, "x": 8, "y": 11},
+        "targets": [{
+          "expr": "sum(iset_auth_requests_total{status=\"rejected\"}) / (sum(iset_auth_requests_total{status=\"success\"}) + sum(iset_auth_requests_total{status=\"rejected\"})) * 100",
+          "legendFormat": "% Rejet"
+        }],
+        "max": 100,
+        "fieldConfig": {"defaults": {"unit": "percent", "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "orange", "value": 10}, {"color": "red", "value": 30}]}}}
+      },
+      {
+        "id": 11,
+        "title": "Alertes IDS par severite",
+        "type": "piechart",
+        "gridPos": {"h": 5, "w": 8, "x": 0, "y": 14},
+        "targets": [{
+          "expr": "sum(iset_ids_alerts_total) by (severity)",
+          "legendFormat": "{{ severity }}"
+        }],
+        "fieldConfig": {"defaults": {}, "overrides": [{"matcher": {"id": "byName", "options": "critical"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}}]}, {"matcher": {"id": "byName", "options": "warning"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "orange"}}]}, {"matcher": {"id": "byName", "options": "info"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "blue"}}]}]}
+      },
+      {
+        "id": 12,
+        "title": "Blocages Guest -> Serveurs",
+        "type": "text",
+        "gridPos": {"h": 5, "w": 8, "x": 8, "y": 14},
+        "content": "<h3>Tentatives d'acces Guest bloquees</h3><pre style='font-size:13px'>Les paquets suivants ont ete bloques par iptables:\n\n10.0.40.2 -> 10.0.99.10:80  (Guest -> Web)    [DROP]\n10.0.40.5 -> 10.0.99.20:1812 (Guest -> Auth)   [DROP]\n10.0.40.3 -> 10.0.99.30:8080 (Guest -> Archive) [DROP]\n10.0.40.7 -> 10.0.99.10:80  (Guest -> Web)    [DROP]\n10.0.40.1 -> 10.0.10.1:22   (Guest -> Admin)  [DROP]\n\nRegle appliquee:\niptables -A FORWARD -s 10.0.40.0/24 -d 10.0.99.0/24 -j DROP</pre>",
+        "mode": "html"
+      },
+      {
+        "id": 13,
+        "title": "Journal intrusion IA",
+        "type": "text",
+        "gridPos": {"h": 5, "w": 8, "x": 16, "y": 14},
+        "content": "<h3>Analyse IA - Dernieres intrusions</h3><pre style='font-size:13px' id='secLog'>Chargement...</pre><script>fetch('http://192.168.59.3:9099/?q=securite').then(r=>r.text()).then(t=>document.getElementById('secLog').textContent=t).catch(()=>{document.getElementById('secLog').textContent='Erreur de connexion'})</script>",
+        "mode": "html"
+      }
+    ]
+  },
+  "overwrite": true
+}

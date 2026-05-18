@@ -1,0 +1,146 @@
+{
+  "dashboard": {
+    "uid": "1afebb53",
+    "title": "ISET Zaghouan - Supervision Reseau",
+    "tags": ["iset", "network", "supervision"],
+    "timezone": "browser",
+    "schemaVersion": 27,
+    "version": 5,
+    "refresh": "10s",
+    "time": {"from": "now-5m", "to": "now"},
+    "timepicker": {"refresh_intervals": ["5s","10s","15s","30s","1m","5m"]},
+    "panels": [
+      {
+        "id": 17,
+        "title": "Etat du Reseau",
+        "type": "text",
+        "gridPos": {"h": 2, "w": 24, "x": 0, "y": 0},
+        "content": "<style>#alert-modal{position:fixed;top:20px;right:20px;z-index:9999;display:none;background:#c0392b;color:white;padding:20px 30px;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,0.6);font-size:18px;font-weight:bold;max-width:400px;animation:blinkAlert 1s infinite}@keyframes blinkAlert{0%{opacity:1}50%{opacity:0.6}100%{opacity:1}}#alert-modal button{background:white;color:#c0392b;border:none;border-radius:4px;padding:5px 15px;cursor:pointer;font-weight:bold;margin-left:15px}</style><div id='alert-modal'><span id='alert-modal-text'></span><button onclick=\"this.parentElement.style.display='none'\">OK</button></div><div id='alert-bar' style='display:none;padding:10px;border-radius:6px;font-weight:bold;font-size:16px;text-align:center;margin-bottom:5px'></div><button id='test-sound-btn' style='font-size:12px;padding:4px 10px;border-radius:3px;border:1px solid #888;background:#333;color:#ddd;cursor:pointer'>Activer son</button><script>var ac=null;function initAudio(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}function beep(){try{initAudio();if(!ac)return;var o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.value=880;g.gain.value=0.5;o.start();g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+0.5);o.stop(ac.currentTime+0.5)}catch(e){}}document.getElementById('test-sound-btn').onclick=function(){initAudio();beep();this.textContent='Son actif';this.style.background='#27ae60';setTimeout(function(){document.getElementById('test-sound-btn').textContent='Activer son'},3000)};setInterval(function(){fetch('/api/alerts').then(function(r){return r.json()}).then(function(d){var firm=d.data.alerts.filter(function(a){return a.state=='firing'});var el=document.getElementById('alert-bar');var modal=document.getElementById('alert-modal');var mt=document.getElementById('alert-modal-text');if(firm.length>0){el.style.display='block';el.style.background='#c0392b';el.style.color='white';el.innerHTML='\\u26a0 ALERTE: '+firm.length+' active(s) - '+firm.map(function(a){return a.labels.alertname}).join(', ')+' \\u26a0';beep();mt.innerHTML='\\u26a0 ALERTE: '+firm.map(function(a){return a.labels.alertname}).join(', ')+'\\u26a0';modal.style.display='block';setTimeout(function(){modal.style.display='none'},10000)}else{el.style.display='block';el.style.background='#27ae60';el.style.color='white';el.innerHTML='\\u2714 Aucune alerte - Reseau operationnel'}}).catch(function(){})},10000);</script>",
+        "mode": "html"
+      },
+      {
+        "id": 1,
+        "title": "Topologie ISET Zaghouan",
+        "type": "text",
+        "gridPos": {"h": 6, "w": 8, "x": 0, "y": 2},
+        "content": "<h3>Infrastructure Reseau</h3><pre>\n       ISP (AC_ISET_ZG) 10.0.0.0/31\n            |\n       FW_ISET_ZG (iptables) 10.0.1.1/24\n         |||| (4 liens LAG)\n       SW_FED_ISET (gw: .254) 10.0.1.2/24\n        /    |    |    \\     \\\n      S1    S2    S3    S4  Serveurs\n    Admin  Etud  Ensg  Guest 10.0.99\n   10.0.10 10.0.20 10.0.30 10.0.40 .0/24\n     .0/24  .0/24  .0/24  .0/24   Web Auth\n      4pts   4pts   4pts   7pts    Archive\n</pre><p><b>7 OVS L3</b> | LAG 4 liens | iptables RBAC | sFlow</p>",
+        "mode": "html"
+      },
+      {
+        "id": 6,
+        "title": "Commutateurs",
+        "type": "stat",
+        "gridPos": {"h": 3, "w": 4, "x": 8, "y": 2},
+        "targets": [{"expr": "count(iset_switch_status == 1)", "legendFormat": "Up"}],
+        "fieldConfig": {"defaults": {"color": {"mode": "fixed", "fixedColor": "green"}, "mappings": [], "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 7}]}}}
+      },
+      {
+        "id": 7,
+        "title": "CPU Moyen",
+        "type": "gauge",
+        "gridPos": {"h": 3, "w": 4, "x": 12, "y": 2},
+        "targets": [{"expr": "avg(iset_switch_cpu)", "legendFormat": "CPU"}],
+        "max": 100,
+        "fieldConfig": {"defaults": {"thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "orange", "value": 50}, {"color": "red", "value": 80}]}}}
+      },
+      {
+        "id": 11,
+        "title": "Memoire",
+        "type": "gauge",
+        "gridPos": {"h": 3, "w": 4, "x": 16, "y": 2},
+        "targets": [{"expr": "avg(iset_switch_memory)", "legendFormat": "MEM"}],
+        "max": 100,
+        "fieldConfig": {"defaults": {"thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "orange", "value": 60}, {"color": "red", "value": 85}]}}}
+      },
+      {
+        "id": 12,
+        "title": "Auth Total",
+        "type": "stat",
+        "gridPos": {"h": 3, "w": 4, "x": 20, "y": 2},
+        "targets": [{"expr": "sum(iset_auth_requests_total)", "legendFormat": "Requetes"}]
+      },
+      {
+        "id": 2,
+        "title": "Admin/Biblio",
+        "type": "timeseries",
+        "gridPos": {"h": 5, "w": 6, "x": 0, "y": 5},
+        "targets": [{"expr": "iset_vlan_traffic{vlan=\"Admin\"}", "legendFormat": "Admin"}],
+        "fieldConfig": {"defaults": {"unit": "bps"}, "overrides": []}
+      },
+      {
+        "id": 3,
+        "title": "Etud/Lab12",
+        "type": "timeseries",
+        "gridPos": {"h": 5, "w": 6, "x": 6, "y": 5},
+        "targets": [{"expr": "iset_vlan_traffic{vlan=\"Etud\"}", "legendFormat": "Etud"}],
+        "fieldConfig": {"defaults": {"unit": "bps"}, "overrides": []}
+      },
+      {
+        "id": 4,
+        "title": "Ensg/Techniciens",
+        "type": "timeseries",
+        "gridPos": {"h": 5, "w": 6, "x": 12, "y": 5},
+        "targets": [{"expr": "iset_vlan_traffic{vlan=\"Ensg\"}", "legendFormat": "Ensg"}],
+        "fieldConfig": {"defaults": {"unit": "bps"}, "overrides": []}
+      },
+      {
+        "id": 5,
+        "title": "Guest/Lab14",
+        "type": "timeseries",
+        "gridPos": {"h": 5, "w": 6, "x": 18, "y": 5},
+        "targets": [{"expr": "iset_vlan_traffic{vlan=\"Guest\"}", "legendFormat": "Guest"}],
+        "fieldConfig": {"defaults": {"unit": "bps"}, "overrides": []}
+      },
+      {
+        "id": 8,
+        "title": "LAG 4 liens - Bande passante globale",
+        "type": "timeseries",
+        "gridPos": {"h": 5, "w": 8, "x": 0, "y": 10},
+        "targets": [{"expr": "iset_lag_traffic{direction=\"tx\"}", "legendFormat": "TX"}, {"expr": "iset_lag_traffic{direction=\"rx\"}", "legendFormat": "RX"}],
+        "fieldConfig": {"defaults": {"unit": "bps"}, "overrides": []}
+      },
+      {
+        "id": 9,
+        "title": "Trafic Serveurs",
+        "type": "timeseries",
+        "gridPos": {"h": 5, "w": 8, "x": 8, "y": 10},
+        "targets": [{"expr": "iset_vlan_traffic{vlan=\"Serveurs\"}", "legendFormat": "Serveurs"}],
+        "fieldConfig": {"defaults": {"unit": "bps"}, "overrides": []}
+      },
+      {
+        "id": 13,
+        "title": "Alertes IDS",
+        "type": "timeseries",
+        "gridPos": {"h": 5, "w": 8, "x": 16, "y": 10},
+        "targets": [{"expr": "iset_ids_alerts_total{severity=\"critical\"}", "legendFormat": "Critique"}, {"expr": "iset_ids_alerts_total{severity=\"warning\"}", "legendFormat": "Warning"}, {"expr": "iset_ids_alerts_total{severity=\"info\"}", "legendFormat": "Info"}],
+        "fieldConfig": {"defaults": {"unit": "none"}, "overrides": [{"matcher": {"id": "byName", "options": "Critique"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}}]}, {"matcher": {"id": "byName", "options": "Warning"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "orange"}}]}]}
+      },
+      {
+        "id": 18,
+        "title": "Auth Succes vs Rejet",
+        "type": "bargauge",
+        "gridPos": {"h": 4, "w": 8, "x": 0, "y": 15},
+        "targets": [{"expr": "sum(iset_auth_requests_total{status=\"success\"})", "legendFormat": "Succes"}, {"expr": "sum(iset_auth_requests_total{status=\"rejected\"})", "legendFormat": "Rejet"}],
+        "fieldConfig": {"defaults": {"min": 0}, "overrides": []}
+      },
+      {
+        "id": 15,
+        "title": "Trafic Guest (surveillance intrusion)",
+        "type": "stat",
+        "gridPos": {"h": 4, "w": 8, "x": 8, "y": 15},
+        "targets": [{"expr": "iset_vlan_traffic{vlan=\"Guest\"}", "legendFormat": "Guest bps"}],
+        "fieldConfig": {"defaults": {"unit": "bps", "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "orange", "value": 100000}, {"color": "red", "value": 500000}]}}}
+      },
+      {
+        "id": 16,
+        "title": "Alertes IDS cumulees",
+        "type": "stat",
+        "gridPos": {"h": 4, "w": 8, "x": 16, "y": 15},
+        "targets": [{"expr": "sum(iset_ids_alerts_total)", "legendFormat": "Total"},
+                    {"expr": "sum(iset_ids_alerts_total{severity=\"critical\"})", "legendFormat": "Critiques"},
+                    {"expr": "sum(iset_ids_alerts_total{severity=\"warning\"})", "legendFormat": "Warnings"}]
+      }
+    ]
+  },
+  "overwrite": true
+}

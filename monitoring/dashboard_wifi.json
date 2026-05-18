@@ -1,0 +1,130 @@
+{
+  "dashboard": {
+    "title": "ISET Zaghouan - WiFi & Acces Sans Fil",
+    "tags": ["iset", "wifi", "access-points"],
+    "timezone": "browser",
+    "schemaVersion": 27,
+    "version": 1,
+    "refresh": "10s",
+    "time": {"from": "now-5m", "to": "now"},
+    "timepicker": {"refresh_intervals": ["5s","10s","15s","30s","1m","5m"]},
+    "panels": [
+      {
+        "id": 1,
+        "title": "Architecture WiFi ISET Zaghouan",
+        "type": "text",
+        "gridPos": {"h": 3, "w": 24, "x": 0, "y": 0},
+        "content": "<h3>Couverture WiFi - ISET Zaghouan</h3><pre>\n   AP_Admin (ch6)         AP_Etud (ch1)\n   10.0.10.0/24           10.0.20.0/24\n       |                       |\n       +------- SW_FED --------+\n       |                       |\n   AP_Ensg (ch11)          AP_Guest (ch6)\n   10.0.30.0/24           10.0.40.0/24\n\n   SSID: ISET-Admin | ISET-Etud | ISET-Ensg | ISET-Guest\n   Securite: WPA2-Enterprise (Admin/Etud/Ensg), WPA2-PSK (Guest)</pre>",
+        "mode": "html"
+      },
+      {
+        "id": 2,
+        "title": "Clients Connectes - AP_Admin",
+        "type": "stat",
+        "gridPos": {"h": 3, "w": 6, "x": 0, "y": 3},
+        "targets": [{"expr": "iset_wifi_clients{ap=\"AP_Admin\"}", "legendFormat": "Clients"}],
+        "fieldConfig": {"defaults": {"color": {"mode": "fixed", "fixedColor": "blue"}, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "orange", "value": 12}, {"color": "red", "value": 18}]}}}
+      },
+      {
+        "id": 3,
+        "title": "Clients Connectes - AP_Etud",
+        "type": "stat",
+        "gridPos": {"h": 3, "w": 6, "x": 6, "y": 3},
+        "targets": [{"expr": "iset_wifi_clients{ap=\"AP_Etud\"}", "legendFormat": "Clients"}],
+        "fieldConfig": {"defaults": {"color": {"mode": "fixed", "fixedColor": "purple"}, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "orange", "value": 20}, {"color": "red", "value": 30}]}}}
+      },
+      {
+        "id": 4,
+        "title": "Clients Connectes - AP_Ensg",
+        "type": "stat",
+        "gridPos": {"h": 3, "w": 6, "x": 12, "y": 3},
+        "targets": [{"expr": "iset_wifi_clients{ap=\"AP_Ensg\"}", "legendFormat": "Clients"}],
+        "fieldConfig": {"defaults": {"color": {"mode": "fixed", "fixedColor": "green"}, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "orange", "value": 8}, {"color": "red", "value": 12}]}}}
+      },
+      {
+        "id": 5,
+        "title": "Clients Connectes - AP_Guest",
+        "type": "stat",
+        "gridPos": {"h": 3, "w": 6, "x": 18, "y": 3},
+        "targets": [{"expr": "iset_wifi_clients{ap=\"AP_Guest\"}", "legendFormat": "Clients"}],
+        "fieldConfig": {"defaults": {"color": {"mode": "fixed", "fixedColor": "orange"}, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "orange", "value": 10}, {"color": "red", "value": 18}]}}}
+      },
+      {
+        "id": 6,
+        "title": "Nombre total de clients WiFi",
+        "type": "stat",
+        "gridPos": {"h": 3, "w": 6, "x": 0, "y": 6},
+        "targets": [{"expr": "sum(iset_wifi_clients)", "legendFormat": "Total"}]
+      },
+      {
+        "id": 7,
+        "title": "Bande passante WiFi totale",
+        "type": "stat",
+        "gridPos": {"h": 3, "w": 6, "x": 6, "y": 6},
+        "targets": [{"expr": "sum(iset_wifi_bandwidth)", "legendFormat": "Total"}],
+        "fieldConfig": {"defaults": {"unit": "bps"}}
+      },
+      {
+        "id": 8,
+        "title": "Signal moyen (dBm)",
+        "type": "stat",
+        "gridPos": {"h": 3, "w": 6, "x": 12, "y": 6},
+        "targets": [{"expr": "avg(iset_wifi_signal)", "legendFormat": "Signal"}],
+        "fieldConfig": {"defaults": {"unit": "dBm", "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "orange", "value": -60}, {"color": "red", "value": -70}]}}}
+      },
+      {
+        "id": 9,
+        "title": "Clients par point d'acces",
+        "type": "bargauge",
+        "gridPos": {"h": 5, "w": 8, "x": 0, "y": 9},
+        "targets": [{"expr": "iset_wifi_clients", "legendFormat": "{{ap}}"}]
+      },
+      {
+        "id": 10,
+        "title": "Bande passante par AP",
+        "type": "timeseries",
+        "gridPos": {"h": 5, "w": 8, "x": 8, "y": 9},
+        "targets": [{"expr": "iset_wifi_bandwidth{ap=\"AP_Admin\"}", "legendFormat": "AP_Admin"},
+                    {"expr": "iset_wifi_bandwidth{ap=\"AP_Etud\"}", "legendFormat": "AP_Etud"},
+                    {"expr": "iset_wifi_bandwidth{ap=\"AP_Ensg\"}", "legendFormat": "AP_Ensg"},
+                    {"expr": "iset_wifi_bandwidth{ap=\"AP_Guest\"}", "legendFormat": "AP_Guest"}],
+        "fieldConfig": {"defaults": {"unit": "bps"}, "overrides": []}
+      },
+      {
+        "id": 11,
+        "title": "Signal WiFi par AP",
+        "type": "timeseries",
+        "gridPos": {"h": 5, "w": 8, "x": 16, "y": 9},
+        "targets": [{"expr": "iset_wifi_signal{ap=\"AP_Admin\"}", "legendFormat": "AP_Admin"},
+                    {"expr": "iset_wifi_signal{ap=\"AP_Etud\"}", "legendFormat": "AP_Etud"},
+                    {"expr": "iset_wifi_signal{ap=\"AP_Ensg\"}", "legendFormat": "AP_Ensg"},
+                    {"expr": "iset_wifi_signal{ap=\"AP_Guest\"}", "legendFormat": "AP_Guest"}],
+        "fieldConfig": {"defaults": {"unit": "dBm"}, "overrides": []}
+      },
+      {
+        "id": 12,
+        "title": "Repartition clients WiFi",
+        "type": "piechart",
+        "gridPos": {"h": 5, "w": 8, "x": 0, "y": 14},
+        "targets": [{"expr": "iset_wifi_clients", "legendFormat": "{{ap}}"}]
+      },
+      {
+        "id": 13,
+        "title": "Utilisation canaux WiFi",
+        "type": "text",
+        "gridPos": {"h": 5, "w": 8, "x": 8, "y": 14},
+        "content": "<h3>Utilisation des canaux WiFi</h3><pre>\nCanal 1 (AP_Etud):    2.412 GHz -  charge: elevee\nCanal 6 (AP_Admin):   2.437 GHz -  charge: normale\nCanal 6 (AP_Guest):   2.437 GHz -  charge: faible\nCanal 11 (AP_Ensg):   2.462 GHz -  charge: faible\n\nRecommandations:\n- Eviter saturation canal 1 (AP_Etud)\n- AP_Guest sur canal 11 pour equilibrer\n- Activer bande 5 GHz si disponible\n- Desactiver SSID broadcast Guest hors horaires</pre>",
+        "mode": "html"
+      },
+      {
+        "id": 14,
+        "title": "Conseils optimisation WiFi",
+        "type": "text",
+        "gridPos": {"h": 5, "w": 8, "x": 16, "y": 14},
+        "content": "<h3>Optimisation WiFi</h3><pre>\n1. Equilibrer les canaux (1, 6, 11 espaces)\n2. Activer bande 5 GHz pour les debuts eleves\n3. Limiter bande passante Guest a 5 Mbps/client\n4. WPA2-Enterprise pour Admin/Etud/Ensg\n5. Activer isolation client sur AP_Guest\n6. Desactiver les APs inutilises la nuit\n7. Monitoring temps reel des connexions\n8. Alertes en cas d'anomalie (trop de clients)\n\nEtat actuel:\n- 4 points d'acces: OK\n- Clients: variable selon horaire\n- Signal: adequat (-55 a -70 dBm)\n- Securite: WPA2 partout</pre>",
+        "mode": "html"
+      }
+    ]
+  },
+  "overwrite": true
+}
